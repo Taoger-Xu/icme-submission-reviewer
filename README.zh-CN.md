@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-面向课题组准备投稿 **“自查与无损压页 → 模拟审稿挑刺 → 签字放行”** 全流程的 **IEEE ICME 2027 投稿助手**（适配[官方最新模板 `ieeeconf.cls` v1.1](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) 与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)）。支持 **Claude Code** 与 **OpenAI Codex**，也可直接用命令行运行。
+采用 **“无损压页 → 模拟审稿挑刺 → 签字放行”** 全流程的 **IEEE ICME 2027 投稿助手**，适配[官方最新模板 `ieeeconf.cls` v1.1](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) 与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)，支持 **Claude Code** 与 **OpenAI Codex** 等 Agent，也可以采用命令行运行。
 
 ![ICME 2027 Submission Reviewer 总体手绘海报](assets/poster-usagi.png)
 

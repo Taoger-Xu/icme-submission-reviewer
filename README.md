@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-An end-to-end **IEEE ICME 2027 submission skill and CLI gatekeeper** built for research groups preparing submissions around a three-step workflow: **Self-Check & Lossless Condensation → Reviewer Stress-Test → Sign-Off Lock** (aligned with the [official ICME 2027 instructions](https://2027.ieeeicme.org/authors/initial-author-instructions) and [`ieeeconf.cls` v1.1 template](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)). Works in **Claude Code** and **OpenAI Codex**, or directly from the terminal.
+An **IEEE ICME 2027 submission assistant** following a full **“Lossless Condensation → Reviewer Stress-Test → Sign-Off Lock”** workflow, adapted to the [official latest `ieeeconf.cls` v1.1 template](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) and [submission instructions](https://2027.ieeeicme.org/authors/initial-author-instructions). Supports **Claude Code**, **OpenAI Codex**, and other AI agents, and can also be run directly via CLI.
 
 ![ICME 2027 Submission Reviewer Architecture Poster](assets/poster-usagi.png)
 
