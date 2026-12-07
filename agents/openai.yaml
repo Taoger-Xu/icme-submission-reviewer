@@ -1,0 +1,3 @@
+display_name: ICME 2027 Paper Condense
+short_description: Condense, typeset, anonymize, and fact-check a LaTeX manuscript for IEEE ICME 2027 (6-page all-inclusive limit on ieeeconf.cls v1.1); layout levers only by default, verified by measurement.
+default_prompt: Use icme-paper-condense to bring this manuscript within ICME 2027's 6-page all-inclusive limit (and audit double-blind compliance plus camera-ready headroom). Start with Phase 0 (back up, measure only, write the gap ledger, and stop). Never delete prose, figure panels, or table content without permission, never hack ieeeconf.cls geometry, and run scripts/verify_all.sh to verify gates.
