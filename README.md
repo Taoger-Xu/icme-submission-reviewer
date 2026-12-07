@@ -25,8 +25,20 @@ Solves the five problems that derail ICME submissions before the deadline:
 - Simulates a skeptical ICME senior reviewer across **5 multimedia lenses** (novelty, cross-modal soundness, matched-budget baselines & ablations, visual/qualitative honesty, reproducibility) and **12 rejection attack patterns**, producing a `1–10` score, `READY: YES / ALMOST / NO`, minimum safe fixes, and a **Rebuttal Defense Board**.
 
 ### Step 3: Final `G0–G7` Gatekeeper & Sign-Off Hash Lock (`release`, read-only)
-- **Eight Release Gates (`G0–G7`)**: Runs an isolated `latexmk` build (verifying source matches the PDF), **verifies cited papers online via Crossref & arXiv**, inspects inside supplemental `.zip` (≤ 20 MB) for hidden identity/OS leaks, and renders page screenshots + `GATE_DASHBOARD.png`.
-- **SHA-256 Sign-Off Lock**: Once all gates pass and the advisor/lead approves, `gate_tool.py approve` issues `FINAL_APPROVED.png` bound to every tracked file's SHA-256 hash. **Any 1-byte post-approval edit immediately invalidates pre-upload verification.**
+- **Eight Release Gates (`G0–G7`)**: Generates `GATE_DASHBOARD.png` and full-page screenshots while screening every desk-rejection vector:
+
+| Gate | Screening Scope | Key Checks & Submission Precautions |
+|---|---|---|
+| **G0** | Track & File Inventory | Locks track rules (`regular` 6p double-blind / `demo` 2p single-blind / `rebuttal` 1p) and locates active `.tex`, `.bib`, and `main.pdf` |
+| **G1** | Isolated Build & Macros | Rebuilds cleanly via `latexmk` in an isolated sandbox and matches PDF text against `main.pdf` (prevents stale uncompiled PDFs); blocks `geometry`, `savetrees`, `titlesec`, negative `\vspace`, and `\resizebox` on tables (`hyperref` and `cleveref` are native to `ieeeconf.cls` v1.1 and permitted) |
+| **G2** | Format, Pages & Captions | Enforces ≤ `6` pages (**including references**; ≤ `2`p for Demo), US Letter paper, `10pt` body (`8pt` captions/tables/refs), **no page numbers**, no orphan `\subsection` (`X.1` without `X.2`), **figure captions below figures**, and **table captions above tables** |
+| **G3** | Double-Blind & Links | Requires `[doubleanonymous]`; catches unhidden acknowledgments/grants, `/Author` PDF metadata, `"our previous work"` self-citations, and non-anonymous GitHub/institutional URLs (auto-passed for single-blind `demo`) |
+| **G4** | `supp.zip` & Page-6 Slack | Scans inside single-file `.zip` (≤ `20 MB` regular / ≤ `100 MB` demo) without extraction for author/institution leaks, `__MACOSX`, or `.git`; warns if page 6 lacks room to restore camera-ready authors, affiliations, and acknowledgments |
+| **G5** | Fonts & Visual Renders | Verifies **100% embedded fonts and zero Type 3 bitmap fonts** (watch out for Matplotlib PDF exports); renders `screenshots/page-*.png` to check for clipped math or tiny in-figure text |
+| **G6** | Citation & Claim Audit | Catches `.bib` traps (`%` comments inside `@entry`, missing years/pages), **verifies every reference live via Crossref & arXiv** to block hallucinated citations, and checks that major Abstract/Intro claims map to figures/tables |
+| **G7** | Manifest & Hash Lock | Records SHA-256 digests for all `.tex`, `.bib`, `main.pdf`, and `supp.zip` files for sign-off locking and pre-upload tamper verification |
+
+- **SHA-256 Sign-Off Lock**: Once `G0–G7` all pass and the advisor/lead approves, `gate_tool.py approve` issues `FINAL_APPROVED.png` bound to every tracked file's SHA-256 hash. **Any 1-byte post-approval edit immediately invalidates pre-upload verification.**
 
 ---
 
