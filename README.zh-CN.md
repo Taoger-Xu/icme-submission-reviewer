@@ -2,29 +2,42 @@
 
 [English](README.md) · **简体中文**
 
-面向高校课题组 **“学生自查与无损压页 → 模拟审稿挑刺 → 导师签字放行”** 全流程的 **IEEE ICME 2027 投稿助手**（适配[官方最新模板 `ieeeconf.cls` v1.1](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) 与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)）。支持 **Claude Code** 与 **OpenAI Codex**，也可直接用命令行运行。
+面向课题组准备投稿 **“自查与无损压页 → 模拟审稿挑刺 → 签字放行”** 全流程的 **IEEE ICME 2027 投稿助手**（适配[官方最新模板 `ieeeconf.cls` v1.1](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) 与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)）。支持 **Claude Code** 与 **OpenAI Codex**，也可直接用命令行运行。
+
+![ICME 2027 Submission Reviewer 总体手绘海报](assets/poster-usagi.png)
 
 重点解决课题组投稿 ICME 2027 最头疼的五件事：
 - **论文超页**：想压进 **6 页上限（含参考文献）**，又怕 AI 乱改文字、乱砍图表、弄丢实验数据；
 - **终稿爆页陷阱**：双盲初稿刚好卡满 6 页，录用后加回作者、多单位和致谢直接爆到第 7 页；
 - **双盲与格式被直接拒稿**：漏删致谢/基金号、第一人称自引、补充材料 `.zip` 内部带出真名、字体未嵌入或含 Type 3 字体；
 - **AI 幻觉假文献**：用大模型辅助整理 `.bib` 混入了不存在或张冠李戴的引用；
-- **导师把关难**：实验是否有明显硬伤？导师看完同意后，学生上传前又私自改坏了怎么办？
+- **团队把关难**：实验是否有明显硬伤？负责人/导师审阅同意后，上传前文件又被误改了怎么办？
+
+![ICME 2027 投稿审查与无损压页全局总览](assets/overview-zh.png)
 
 ---
 
 ## 核心功能（对应课题组三步流程）
 
-### 第一步：学生自查与无损压页（`quick` + `condense`）
+### 第一步：自查与无损压页（`quick` + `condense`）
+
+![第一步：自查与无损压页](assets/step1-self-check.png)
+
 - **日常秒级自查（`quick`，只读）**：快速扫描格式违禁宏（如 `\resizebox`、负 `\vspace`、图上表下颠倒）、双盲隐患与夸大措辞，每次最多只列**最紧迫的 5 项修改**。
 - **无损压页排版（`condense`，默认一字不改）**：按“先测缺口 → 压图表留白 → 正文微排版与文献紧凑化”把论文压进 6 页（Demo 为 2 页），**绝不删改句子、不砍表格列或子图、自动核对前后所有实验数字零丢失**，并提前留出终稿加回作者的空间。若纯排版不够，只列删词建议由作者决定。
 
 ### 第二步：资深审稿人模拟压力测试（`reviewer`，只读）
+
+![第二步：资深审稿人模拟压力测试](assets/step2-reviewer.png)
+
 - 模拟挑剔的多媒体顶会审稿人，从 **5 个维度**（创新定位、公式与跨模态机制、算力/FPS 公平对比与消融解耦、定性可视化说服力、可复现性）及 **12 类高频拒稿攻击点**打分（`1–10` 分 + `READY: YES / ALMOST / NO`），给出最小补救方案与 **Rebuttal 答辩防御看板（Defense Board）**。
 
-### 第三步：终版八道铁闸与导师签字锁（`release`，只读 + 防篡改）
-- **八道准入关卡（`G0–G7`）**：隔离重编译防源码与 PDF 不一致、**联网查 Crossref / arXiv 逐条核验文献真伪**、解包扫描补充材料 `.zip`（≤ 20 MB）内部是否残留真名或 `.git`/`__MACOSX`、生成关键页截图与可视化看板图 `GATE_DASHBOARD.png`。
-- **导师签字哈希锁**：全部过关并经导师口头确认后，生成绑定全套文件 SHA-256 哈希的 `FINAL_APPROVED.png`。**此后哪怕改动 1 个字节，上传前校验即刻失效**，杜绝带病抢交。
+### 第三步：终版八道铁闸与签字锁（`release`，只读 + 防篡改）
+
+![第三步：终版 G0-G7 八道铁闸与签字锁](assets/step3-release-gates.png)
+
+- **八道准入关卡（`G0–G7`）**：隔离重编译防源码与 PDF 不一致、**联网查 Crossref / arXiv 逐条核验文献真伪**、免解压扫描补充材料 `.zip`（≤ 20 MB）内部是否残留真名或 `.git`/`__MACOSX`、生成关键页截图与可视化看板图 `GATE_DASHBOARD.png`。
+- **签字哈希防篡改锁**：全部过关并经导师/课题组负责人确认后，生成绑定全套文件 SHA-256 哈希的 `FINAL_APPROVED.png`。**此后哪怕改动 1 个字节，上传前校验即刻失效**，杜绝带病抢交。
 
 ---
 
@@ -44,7 +57,7 @@ git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/sk
 
 压页前请先在论文目录做好备份：`git add -A && git commit -m "backup"`，并留存一份 `backup/baseline.pdf`。
 
-#### ① 学生自查与无损压页
+#### ① 自查与无损压页
 - **在 Claude Code / Codex 中说**：
   > 用 `icme-submission-reviewer` 先对当前论文做一次 `quick` 快速自查；如果超过 6 页，启动 `condense` 无损压页（双盲模式，预留终稿作者空间）：先只测量并给出缺口报告停下等我确认，不要改我的文字，不要删图表内容。
 - **或用命令行**：
@@ -59,19 +72,19 @@ git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/sk
 - **在 Claude Code / Codex 中说**：
   > 用 `icme-submission-reviewer` 的 `reviewer` 模式模拟 ICME 资深审稿人，给这篇论文 1-10 打分，按风险排序指出最容易被拒稿的漏洞和最小补救方案，给出 `READY: YES/ALMOST/NO` 结论及 Defense Board。
 
-#### ③ 终版 `G0–G7` 铁闸与导师签字放行（交 CMT 前必跑）
+#### ③ 终版 `G0–G7` 铁闸与签字放行（交 CMT 前必跑）
 ```bash
 # 1. 跑终版八道关卡（隔离编译 + 联网查假文献 + 扫补充材料 zip + 出看板图和截图）
 python3 $SKILL_DIR/scripts/audit.py --mode release --track regular \
   --input . --supplement supp.zip \
-  --identity-term "Xiamen University" --identity-term "YourLabName" \
+  --identity-term "YourInstituteOrCompany" --identity-term "YourGroupName" \
   --output ./icme27-audit
 
-# 2. 按提示填完 manual/ 下两份视觉与主张核对 JSON 后解锁 G5、G6，把 GATE_DASHBOARD.png 和 screenshots/ 发给导师审阅
+# 2. 按提示填完 manual/ 下两份视觉与主张核对 JSON 后解锁 G5、G6，把 GATE_DASHBOARD.png 和 screenshots/ 提交审阅
 
-# 3. 拿到导师明确口头同意后，记录签字并锁定全套文件哈希
+# 3. 拿到导师/负责人明确同意后，记录签字并锁定全套文件哈希
 python3 $SKILL_DIR/scripts/gate_tool.py approve --audit-dir ./icme27-audit \
-  --approver "导师姓名" --confirmation "导师已审阅看板截图与终版PDF，同意提交CMT。"
+  --approver "负责人姓名" --confirmation "已审阅看板截图与终版PDF，同意提交CMT。"
 
 # 4. 上传 CMT 前最后一秒校验文件未被篡改
 python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
@@ -85,7 +98,7 @@ python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
 | 脚本 | 作用 |
 |---|---|
 | `scripts/audit.py` | `quick` 日常自查（Top-5 待办）与 `release` 终版 `G0–G7` 八道铁闸审计 |
-| `scripts/gate_tool.py` | 录入人工核验记录、导师口头签字放行（`approve`）与上传前 SHA-256 校验（`verify`） |
+| `scripts/gate_tool.py` | 录入人工核验记录、口头签字放行（`approve`）与上传前 SHA-256 校验（`verify`） |
 | `scripts/online_citations.py` | 离线 `.bib` 查错 + 联网请求 Crossref / arXiv 核验参考文献真伪 |
 | `scripts/verify_all.sh` | 压页阶段一键重编译 + 串联版面、双盲、孤行、文献、实验数字零丢失检查 |
 | `scripts/measure_layout.py` / `check_anonymity.py` / `find_runts.py` / `diff_numbers.py` | 单项版面测量、双盲与终稿余量检查、末行孤词定位、修改前后实验数字比对 |
@@ -94,4 +107,4 @@ python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
 
 ## 开源许可与致谢
 
-MIT License —— 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))。压页测量方法衍生自 [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense)，课题组关卡与导师签字工作流受 [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer) 启发。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新公告为准。
+MIT License —— 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))。压页测量方法衍生自 [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense)，课题组关卡与签字工作流受 [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer) 启发。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新公告为准。
