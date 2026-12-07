@@ -43,4 +43,4 @@ When a competitor PDF, per-seed log, or external checkpoint is not in the worksp
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
-Part of [icme-paper-condense](https://github.com/Taoger-Xu/icme-paper-condense) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)
+Part of [icme-submission-reviewer](https://github.com/Taoger-Xu/icme-submission-reviewer) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)

@@ -1,6 +1,6 @@
 # Venue measurements: `ieeeconf.cls` v1.1 reference baseline and corpus method
 
-Every layout edit in `icme-paper-condense` is checked against physical PDF coordinates (`mm` and `pt`) measured by `scripts/measure_layout.py` and `scripts/corpus_baseline.py`.
+Every layout edit in `icme-submission-reviewer` is checked against physical PDF coordinates (`mm` and `pt`) measured by `scripts/measure_layout.py` and `scripts/corpus_baseline.py`.
 
 Because IEEE SPS transitioned to **`ieeeconf.cls` v1.1 (2026/11/02)** (mandated via `bit.ly/SPSpapertemplate`), historical ICME papers typeset in legacy 9 pt `spconf.sty` or standard `IEEEtran.cls` have different font ladders and margins. Never compare a 10 pt `ieeeconf.cls` manuscript directly against 9 pt `spconf.sty` heading or font numbers. Measure papers built on the **same class**, starting from the official `ieeeconf.cls` v1.1 reference build below.
 
@@ -46,4 +46,4 @@ Check `body_pt` in the output table first:
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
-Part of [icme-paper-condense](https://github.com/Taoger-Xu/icme-paper-condense) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)
+Part of [icme-submission-reviewer](https://github.com/Taoger-Xu/icme-submission-reviewer) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)

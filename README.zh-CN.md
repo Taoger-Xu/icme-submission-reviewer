@@ -1,4 +1,4 @@
-# icme-paper-condense
+# icme-submission-reviewer
 
 [English](README.md) · **简体中文**
 
@@ -42,10 +42,10 @@ pip install pymupdf
 
 ```bash
 # Claude Code
-git clone https://github.com/Taoger-Xu/icme-paper-condense.git ~/.claude/skills/icme-paper-condense
+git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/skills/icme-submission-reviewer
 
 # OpenAI Codex
-git clone https://github.com/Taoger-Xu/icme-paper-condense.git ~/.codex/skills/icme-paper-condense
+git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.codex/skills/icme-submission-reviewer
 ```
 
 ### 2. 动手前先备份论文源码
@@ -64,17 +64,17 @@ mkdir -p backup && cp main.pdf backup/baseline.pdf
 在你的论文目录下打开 Claude Code 或 Codex，直接输入：
 
 - **双盲初稿压页 + 合规检查**：
-  > 用 `icme-paper-condense` 帮我把这篇论文压进 ICME 2027 的 6 页限制（双盲模式），并留出终稿加回作者和致谢的空间。先只做测量并给出缺口报告，停下等我确认；不要改我的文字，不要删图表内容。
+  > 用 `icme-submission-reviewer` 帮我把这篇论文压进 ICME 2027 的 6 页限制（双盲模式），并留出终稿加回作者和致谢的空间。先只做测量并给出缺口报告，停下等我确认；不要改我的文字，不要删图表内容。
 
 - **录用后终稿（Camera-Ready）恢复实名防超页**：
-  > 论文已录用，用 `icme-paper-condense`（`camera-ready` 模式）恢复作者、单位和致谢，确保全文含参考文献控制在 6 页内且末页双栏对齐。
+  > 论文已录用，用 `icme-submission-reviewer`（`camera-ready` 模式）恢复作者、单位和致谢，确保全文含参考文献控制在 6 页内且末页双栏对齐。
 
 - **Demo 赛道（2 页单盲）**：
-  > 用 `icme-paper-condense` 按 ICME 2027 `demo` 赛道（2 页上限，单盲）检查并压缩当前论文版面。
+  > 用 `icme-submission-reviewer` 按 ICME 2027 `demo` 赛道（2 页上限，单盲）检查并压缩当前论文版面。
 
 #### 方式二：命令行直接跑体检脚本
 
-在论文目录下运行（将 `$SKILL_DIR` 替换为本仓库路径，如 `~/.claude/skills/icme-paper-condense`）：
+在论文目录下运行（将 `$SKILL_DIR` 替换为本仓库路径，如 `~/.claude/skills/icme-submission-reviewer`）：
 
 ```bash
 # 一键编译并跑完所有检查（版面 + 双盲 + 孤行 + 文献 + 数字防丢）

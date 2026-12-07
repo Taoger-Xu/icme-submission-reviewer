@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu)
-# Source: https://github.com/Taoger-Xu/icme-paper-condense
+# Source: https://github.com/Taoger-Xu/icme-submission-reviewer
 """Audit an ICME 2027 manuscript (PDF + LaTeX source) for double-blind compliance
 and camera-ready author-block headroom.
 

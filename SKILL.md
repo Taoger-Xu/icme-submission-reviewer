@@ -1,5 +1,5 @@
 ---
-name: icme-paper-condense
+name: icme-submission-reviewer
 description: "Fit, typeset, anonymize, and fact-check a LaTeX manuscript for IEEE ICME 2027 (6-page all-inclusive regular/special-session limit or 2-page demo limit on ieeeconf.cls v1.1) through measured layout changes."
 ---
 
@@ -29,7 +29,7 @@ Ask the user only for prose/reference deletion approval, double-blind self-citat
 ## License and attribution
 
 MIT — see `LICENSE`. Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu).
-Source: https://github.com/Taoger-Xu/icme-paper-condense
+Source: https://github.com/Taoger-Xu/icme-submission-reviewer
 Adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense), Copyright (c) 2026 WaIdo (MIT License).
 
 Preserve copyright notices and SPDX headers when copying or modifying this skill. The IEEE/ICME templates (`ieeeconf.cls`, `IEEEtran.bst`) retain their own licenses (LPPL 1.3c / IEEE).

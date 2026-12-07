@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu)
-# Source: https://github.com/Taoger-Xu/icme-paper-condense
+# Source: https://github.com/Taoger-Xu/icme-submission-reviewer
 # Adapted from icassp-paper-condense (Copyright (c) 2026 WaIdo, MIT License)
 #
 # Rebuild an ICME 2027 manuscript and run every compliance & quality gate:

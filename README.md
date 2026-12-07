@@ -1,4 +1,4 @@
-# icme-paper-condense
+# icme-submission-reviewer
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -42,10 +42,10 @@ Clone into your AI agent's skills folder (or anywhere locally to run the scripts
 
 ```bash
 # Claude Code
-git clone https://github.com/Taoger-Xu/icme-paper-condense.git ~/.claude/skills/icme-paper-condense
+git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/skills/icme-submission-reviewer
 
 # OpenAI Codex
-git clone https://github.com/Taoger-Xu/icme-paper-condense.git ~/.codex/skills/icme-paper-condense
+git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.codex/skills/icme-submission-reviewer
 ```
 
 ### 2. Back Up Your Paper First
@@ -64,17 +64,17 @@ mkdir -p backup && cp main.pdf backup/baseline.pdf
 Open your agent in the paper's folder and ask:
 
 - **Double-blind submission (condense to ≤ 6 pages + compliance check)**:
-  > Use `icme-paper-condense` to fit this paper within ICME 2027's 6-page limit (double-blind) while keeping room for camera-ready authors and acknowledgments. Measure first, show me the gap report, and wait for my confirmation. Do not edit my text or cut any figure/table content.
+  > Use `icme-submission-reviewer` to fit this paper within ICME 2027's 6-page limit (double-blind) while keeping room for camera-ready authors and acknowledgments. Measure first, show me the gap report, and wait for my confirmation. Do not edit my text or cut any figure/table content.
 
 - **Accepted Camera-Ready paper**:
-  > Use `icme-paper-condense` in `camera-ready` mode to restore authors, affiliations, and acknowledgments while keeping the full paper within 6 pages with balanced final columns.
+  > Use `icme-submission-reviewer` in `camera-ready` mode to restore authors, affiliations, and acknowledgments while keeping the full paper within 6 pages with balanced final columns.
 
 - **Demo paper (≤ 2 pages, single-blind)**:
-  > Use `icme-paper-condense` for the ICME 2027 `demo` track (2-page limit, single-blind) to check compliance and condense layout.
+  > Use `icme-submission-reviewer` for the ICME 2027 `demo` track (2-page limit, single-blind) to check compliance and condense layout.
 
 #### Option B: Command-Line Scripts
 
-Run from your paper directory (replace `$SKILL_DIR` with your clone path, e.g. `~/.claude/skills/icme-paper-condense`):
+Run from your paper directory (replace `$SKILL_DIR` with your clone path, e.g. `~/.claude/skills/icme-submission-reviewer`):
 
 ```bash
 # Rebuild and run all checks at once (layout + double-blind + runts + citations + number diff)

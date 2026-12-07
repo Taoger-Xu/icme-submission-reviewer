@@ -11,7 +11,7 @@ Every item below compiles cleanly (`pdflatex` exit code 0) while producing a non
 `ieeeconf.cls` suppresses the `\begin{acknowledgments}...\end{acknowledgments}` *environment* in review mode. If an author writes `\section*{Acknowledgments} This work was supported by NSFC Grant...`, `[doubleanonymous]` prints every word of it in the review PDF — instant double-blind desk rejection. `check_anonymity.py` scans for this explicitly.
 
 **Review margin line numbers fool naive word/number counters.**
-Both `[doubleanonymous]` and `[singleanonymous]` in `ieeeconf.cls` print line numbers (`1..55`) in the page margins. Naive `pdftotext` scripts merge those margin digits into adjacent body lines, turning a 2-word runt into a "3-word line" and polluting numeric diffs. All bundled scripts in `icme-paper-condense` filter margin line numbers by column X-bounds (`17.3–105.8 mm` and `110.1–198.6 mm`).
+Both `[doubleanonymous]` and `[singleanonymous]` in `ieeeconf.cls` print line numbers (`1..55`) in the page margins. Naive `pdftotext` scripts merge those margin digits into adjacent body lines, turning a 2-word runt into a "3-word line" and polluting numeric diffs. All bundled scripts in `icme-submission-reviewer` filter margin line numbers by column X-bounds (`17.3–105.8 mm` and `110.1–198.6 mm`).
 
 **PDF metadata or embedded Illustrator/Acrobat figure XMP leaks the author's name.**
 Even when `\addauthor` is hidden, `\hypersetup{pdfauthor={...}}` or embedded sub-PDF metadata can carry personal names. Run `check_anonymity.py` on the final PDF.
@@ -56,4 +56,4 @@ Multimedia benchmarks report metrics in varying orders (`R@1 / R@5 / R@10 / MnR`
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
-Part of [icme-paper-condense](https://github.com/Taoger-Xu/icme-paper-condense) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)
+Part of [icme-submission-reviewer](https://github.com/Taoger-Xu/icme-submission-reviewer) · MIT © 2026 Jintao Xu (github.com/Taoger-Xu); adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo)

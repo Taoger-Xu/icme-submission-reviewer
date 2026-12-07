@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu)
-# Source: https://github.com/Taoger-Xu/icme-paper-condense
+# Source: https://github.com/Taoger-Xu/icme-submission-reviewer
 # Adapted from icassp-paper-condense (Copyright (c) 2026 WaIdo, MIT License)
 """List every number that disappeared from, or appeared in, an ICME PDF between two builds.
 
