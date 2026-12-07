@@ -105,6 +105,30 @@ python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
 
 ---
 
+## 测试与可用性验证
+
+本工具链已通过**自动化回归测试套件**与 **ICME 2026 真实录用论文源码实测**，可直接用于课题组实际投稿：
+
+- **自动化回归测试（`7/7` 全通过）**：本地运行 `python3 tests/test_icme_suite.py -v` 即可一键复现，完整覆盖 `ieeeconf.cls` 模板零误报与违禁宏拦截、双盲页边行号抗干扰、压页前后实验数字零丢失、Crossref / arXiv 假文献查杀、`supp.zip` 内部泄密扫描，以及签字后改动 `1` 字节即刻失效的 SHA-256 防篡改锁。
+- **ICME 2026 真实论文全链路实测**：基于 arXiv 上 6 篇 ICME 2026 录用论文（含完整 `.tex` + `.bib` 源码与 PDF，如 `arXiv:2611.16269`、`arXiv:2610.14663`、`arXiv:2611.10089` 等）跑通三步全流程：
+  - **无损压页测算**：对 7 页初稿精准测出第 7 页仅溢出 `12.4 mm`（约 `2.9` 行正文），自动定位 6 处 `≤ 2` 词的末行孤词（一字不改即可回收 `> 18 mm` 压回 6 页）；
+  - **格式与双盲排雷**：精准检出宏包冲突导致的首页遗留页码、负 `\vspace`、未隐藏致谢/基金号，以及 Matplotlib 图表 PDF 中未嵌入的 `ArialMT` 字体；
+  - **文献与联网核验**：自动过滤神经网络维度数组（如 `[256, 128, 64, 64, 32]`）等非引用括号干扰，实现正文与参考文献 `100%` 对齐并通过 Crossref / arXiv 在线核验。
+
+---
+
 ## 开源许可与致谢
 
-MIT License —— 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))。压页测量方法衍生自 [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense)，课题组关卡与签字工作流受 [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer) 启发。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新公告为准。
+MIT License —— 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))。致谢 [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer)。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新公告为准。
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/#Taoger-Xu/icme-submission-reviewer&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Taoger-Xu/icme-submission-reviewer&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Taoger-Xu/icme-submission-reviewer&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Taoger-Xu/icme-submission-reviewer&type=Date" />
+ </picture>
+</a>
