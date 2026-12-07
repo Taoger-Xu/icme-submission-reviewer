@@ -15,7 +15,7 @@ Solves the five problems that derail ICME submissions before the deadline:
 
 ---
 
-## Core Features (Three-Step Research Group Workflow)
+## Core Features
 
 ### Step 1: Self-Check & Lossless Condensation (`quick` + `condense`)
 - **Daily Fast Check (`quick`, read-only)**: Scans forbidden layout hacks (`\resizebox`, negative `\vspace`, swapped figure/table caption placement), anonymity leaks, and overclaims in seconds, returning **at most the top 5 priority fixes**.
