@@ -189,33 +189,41 @@ def analyze_headings(doc):
     )
 
 
-def check_pdf_fonts(pdf_path):
-    """Run poppler pdffonts if available; check all fonts embedded and zero Type 3."""
-    if not shutil.which("pdffonts"):
-        return None
-    proc = subprocess.run(["pdffonts", pdf_path], capture_output=True, text=True)
-    if proc.returncode != 0:
-        return None
-    lines = proc.stdout.strip().splitlines()[2:]  # skip header + separator
-    unembedded = []
-    type3 = []
-    total = 0
-    for ln in lines:
-        cols = ln.split()
-        if len(cols) < 5:
-            continue
-        total += 1
-        # pdffonts columns: name, type, encoding, emb, sub, uni, object ID...
-        # Because 'type' can be 1 word ('TrueType') or 2 words ('Type 1', 'Type 1C', 'Type 3', 'CID TrueType'),
-        # locate yes/no tokens from the right or regex.
-        m_type3 = re.search(r"\bType 3\b", ln)
-        flags = re.findall(r"\b(yes|no)\b", ln)
-        name = cols[0]
-        if m_type3:
-            type3.append(name)
-        if flags and flags[0] == "no":
-            unembedded.append(name)
-    return dict(total=total, unembedded=unembedded, type3=type3)
+def check_pdf_fonts(pdf_path, doc=None):
+    """Run poppler pdffonts if available; otherwise fall back to PyMuPDF native font inspection."""
+    if shutil.which("pdffonts"):
+        proc = subprocess.run(["pdffonts", pdf_path], capture_output=True, text=True)
+        if proc.returncode == 0:
+            lines = proc.stdout.strip().splitlines()[2:]
+            unembedded, type3, total = [], [], 0
+            for ln in lines:
+                cols = ln.split()
+                if len(cols) < 5:
+                    continue
+                total += 1
+                if re.search(r"\bType 3\b", ln):
+                    type3.append(cols[0])
+                flags = re.findall(r"\b(yes|no)\b", ln)
+                if flags and flags[0] == "no":
+                    unembedded.append(cols[0])
+            return dict(backend="pdffonts", total=total, unembedded=unembedded, type3=type3)
+
+    # Native PyMuPDF fallback (works even without poppler-utils installed!)
+    d = doc or fitz.open(pdf_path)
+    seen_xrefs = set()
+    unembedded, type3 = [], []
+    for pno in range(len(d)):
+        for f in d.get_page_fonts(pno, full=True):
+            xref, ext, ftype, basefont, *_ = f
+            if xref in seen_xrefs:
+                continue
+            seen_xrefs.add(xref)
+            label = basefont or f"xref-{xref}"
+            if "type3" in (ftype or "").lower():
+                type3.append(label)
+            elif (ext or "n/a") == "n/a":
+                unembedded.append(label)
+    return dict(backend="pymupdf", total=len(seen_xrefs), unembedded=unembedded, type3=type3)
 
 
 def log_counts(log_path):
@@ -370,10 +378,19 @@ def main():
 
     ref_entries = [int(x) for x in re.findall(r"(?m)^\s*\[(\d+)\]", ref_text)]
     n_refs = len(set(ref_entries))
+    max_plausible_cite = max(n_refs + 8, 60) if n_refs > 0 else 250
     order = []
     for m in re.finditer(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]", body_upto_refs):
         raw_grp = m.group(1)
-        # Expand ranges like [2]-[4] or [2-4] as well as lists [1, 3]
+        raw_ints = [int(x) for x in re.findall(r"\d+", raw_grp)]
+        # Ignore math intervals starting with 0 (e.g. [0, 1]), neural layer arrays with repeated
+        # sizes (e.g. [256, 128, 64, 64, 32]), or architectural dimension lists way above n_refs.
+        if 0 in raw_ints:
+            continue
+        if len(raw_ints) >= 3 and len(set(raw_ints)) < len(raw_ints):
+            continue
+        if n_refs > 0 and any(x > max_plausible_cite for x in raw_ints):
+            continue
         for token in re.split(r"\s*,\s*", raw_grp):
             rng = re.split(r"\s*[-–]\s*", token.strip())
             if len(rng) == 2 and rng[0].isdigit() and rng[1].isdigit():
@@ -510,7 +527,7 @@ def main():
         below_8pt=tiny_spans[:40],
         below_8pt_count=len(tiny_spans),
     )
-    R["pdf_fonts"] = check_pdf_fonts(a.pdf)
+    R["pdf_fonts"] = check_pdf_fonts(a.pdf, doc=doc)
     R["latex_log"] = log_counts(stem + ".log")
     R["bibtex_warnings"] = blg_warnings(stem + ".blg")
 

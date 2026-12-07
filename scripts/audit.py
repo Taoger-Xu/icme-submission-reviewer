@@ -391,31 +391,50 @@ def compile_isolated(
     return True
 
 
-def parse_pdffonts_table(pdf_path: Path) -> list[dict] | None:
-    if not shutil.which("pdffonts"):
-        return None
-    proc = subprocess.run(["pdffonts", str(pdf_path)], capture_output=True, text=True, check=False)
-    lines = proc.stdout.splitlines()
-    if proc.returncode != 0 or len(lines) < 3:
-        return []
-    hdr = lines[0]
-    cols = ("name", "type", "encoding", "emb", "sub", "uni", "object ID")
-    pos = [hdr.find(c) for c in cols]
-    if any(p < 0 for p in pos):
-        return []
-    rows: list[dict] = []
-    for raw in lines[2:]:
-        if not raw.strip():
-            continue
-        pad = raw + " " * max(0, len(hdr) - len(raw))
-        vals = [
-            pad[pos[i]:pos[i + 1]].strip() if i + 1 < len(pos) else pad[pos[i]:].strip()
-            for i in range(len(pos))
-        ]
-        rows.append({
-            "name": vals[0], "type": vals[1], "encoding": vals[2],
-            "emb": vals[3].lower(), "sub": vals[4].lower(), "raw": raw.strip(),
-        })
+def parse_pdffonts_table(pdf_path: Path, doc=None) -> list[dict]:
+    if shutil.which("pdffonts"):
+        proc = subprocess.run(["pdffonts", str(pdf_path)], capture_output=True, text=True, check=False)
+        lines = proc.stdout.splitlines()
+        if proc.returncode == 0 and len(lines) >= 3:
+            hdr = lines[0]
+            cols = ("name", "type", "encoding", "emb", "sub", "uni", "object ID")
+            pos = [hdr.find(c) for c in cols]
+            if not any(p < 0 for p in pos):
+                rows: list[dict] = []
+                for raw in lines[2:]:
+                    if not raw.strip():
+                        continue
+                    pad = raw + " " * max(0, len(hdr) - len(raw))
+                    vals = [
+                        pad[pos[i]:pos[i + 1]].strip() if i + 1 < len(pos) else pad[pos[i]:].strip()
+                        for i in range(len(pos))
+                    ]
+                    rows.append({
+                        "name": vals[0], "type": vals[1], "encoding": vals[2],
+                        "emb": vals[3].lower(), "sub": vals[4].lower(), "raw": raw.strip(),
+                    })
+                return rows
+
+    # Native PyMuPDF font inspection fallback when poppler pdffonts is not installed
+    rows = []
+    if doc is not None:
+        seen = set()
+        for pno in range(len(doc)):
+            for f in doc.get_page_fonts(pno, full=True):
+                xref, ext, ftype, basefont, name, enc, *_ = f
+                if xref in seen:
+                    continue
+                seen.add(xref)
+                emb = "no" if (ext or "n/a") == "n/a" and "type3" not in (ftype or "").lower() else "yes"
+                t_str = "Type 3" if "type3" in (ftype or "").lower() else (ftype or "Type1")
+                rows.append({
+                    "name": basefont or name or f"xref-{xref}",
+                    "type": t_str,
+                    "encoding": enc or "",
+                    "emb": emb,
+                    "sub": "yes" if "+" in (basefont or "") else "no",
+                    "raw": f"{basefont} ({t_str}, enc={enc}, ext={ext})",
+                })
     return rows
 
 
@@ -674,7 +693,7 @@ def check_pdf_and_visuals(
                 )
 
     # Fonts & visual screenshots (G5)
-    font_rows = parse_pdffonts_table(pdf_path)
+    font_rows = parse_pdffonts_table(pdf_path, doc=doc)
     if font_rows is None and release_mode:
         add_finding(
             findings, "G5", "BLOCKED", "pdffonts tool not installed",

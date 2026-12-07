@@ -46,6 +46,15 @@ COL_RIGHT_MIN_MM = 108.8
 COL_RIGHT_MAX_MM = 200.5
 
 
+def strip_tex_comments(raw):
+    s = "\n".join(re.sub(r"(?<!\\)%.*$", "", ln) for ln in raw.splitlines())
+    prev = None
+    while prev != s:
+        prev = s
+        s = re.sub(r"\\iffalse\b.*?\\fi\b", "", s, flags=re.S)
+    return s
+
+
 def discover_inputs(main_tex):
     seen, out = set(), []
     base = os.path.dirname(os.path.abspath(main_tex))
@@ -56,7 +65,8 @@ def discover_inputs(main_tex):
             return
         seen.add(path)
         out.append(path)
-        src = re.sub(r"(?m)^\s*%.*$", "", open(path, errors="ignore").read())
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            src = strip_tex_comments(fh.read())
         for m in re.finditer(r"\\(?:input|include)\{([^}]+)\}", src):
             t = m.group(1).strip()
             if not t.endswith(".tex"):
@@ -143,9 +153,14 @@ def blocks_from(tex_files, min_words):
         "\\makeat", "\\@", "\\appendix",
     )
     for f in tex_files:
-        src = re.sub(r"(?m)^\s*%.*$", "", open(f, errors="ignore").read())
+        with open(f, encoding="utf-8", errors="ignore") as fh:
+            src = strip_tex_comments(fh.read())
         if "\\begin{document}" in src:
             src = src.split("\\begin{document}", 1)[1]
+        if "\\end{document}" in src:
+            src = src.split("\\end{document}", 1)[0]
+        # Strip \author{...} / \title{...} blocks placed inside \begin{document}
+        src = re.sub(r"\\(?:author|title)\{[^{}]*(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}[^{}]*)*\}", "\n\n", src)
         name = os.path.basename(f)
         for m in re.finditer(r"\\caption(?:\[[^\]]*\])?\{", src):
             brace_pos = src.index("{", m.start())
@@ -157,7 +172,9 @@ def blocks_from(tex_files, min_words):
         body = re.sub(r"\\begin\{(abstract|IEEEkeywords|keywords)\}", "\n\n", body)
         body = re.sub(r"\\end\{(abstract|IEEEkeywords|keywords)\}", "\n\n", body)
         body = re.sub(r"\\begin\{(equation|align|gather|multline|eqnarray)\*?\}.*?\\end\{\1\*?\}", " ", body, flags=re.S)
+        body = re.sub(r"\\\[.*?\\\]", " ", body, flags=re.S)
         body = re.sub(r"\\(?:section|subsection|subsubsection)\*?(?:\[[^\]]*\])?\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", "\n\n", body)
+        body = re.sub(r"\\\\\s*\\hspace\*?\{[^}]*\}", "\n\n", body)
         body = re.sub(r"\\label\{[^}]*\}", " ", body)
         body = re.sub(r"\\input\{[^}]*\}|\\include\{[^}]*\}", "\n\n", body)
         for para in re.split(r"\n\s*\n", body):

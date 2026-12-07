@@ -18,7 +18,9 @@ Can be imported by scripts/audit.py or run directly:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import difflib
+import http.client
 import json
 import os
 import re
@@ -294,19 +296,19 @@ def offline_citation_audit(source: str, bib_paths: list[Path]) -> dict:
     }
 
 
-def default_http_fetch(url: str, accept: str, timeout: float = 8.0) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
-    for attempt in range(3):
+def default_http_fetch(url: str, accept: str, timeout: float = 5.5) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept, "Connection": "close"})
+    for attempt in range(2):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as err:
-            if err.code not in {429, 500, 502, 503, 504} or attempt == 2:
+            if err.code not in {429, 500, 502, 503, 504} or attempt == 1:
                 raise
-        except (urllib.error.URLError, TimeoutError):
-            if attempt == 2:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError):
+            if attempt == 1:
                 raise
-        time.sleep(0.4 * (2 ** attempt))
+        time.sleep(0.35 * (attempt + 1))
     raise RuntimeError("HTTP retry exhausted")
 
 
@@ -407,12 +409,17 @@ def _query_arxiv(entry: dict, fetch_fn: Callable[[str, str], bytes]) -> tuple[st
 def verify_citations_online(
     offline_report: dict,
     fetch_fn: Callable[[str, str], bytes] = default_http_fetch,
-    delay_seconds: float = 0.1,
+    delay_seconds: float = 0.0,
+    max_workers: int = 2,
 ) -> dict:
     items = list(offline_report["items"])
     hard_failed = {x["key"] for x in items if x["gate_effect"] == "FAIL"}
     entries = offline_report["entries"]
-    cache: dict[str, tuple[str, str]] = {}
+
+    # Deduplicate online tasks by canonical identifier (DOI / arXiv / normalized title)
+    tasks_by_ckey: dict[str, dict] = {}
+    key_to_ckey: dict[str, str] = {}
+    web_only_keys: list[tuple[str, str]] = []
 
     for key in offline_report["cited_keys"]:
         if key in hard_failed:
@@ -420,27 +427,41 @@ def verify_citations_online(
         entry = entries.get(key)
         if not entry or entry.get("entry_type") == "ieeetranbstctl":
             continue
-        # Web/manual/standard @misc links without DOI or arXiv ID need manual check only if missing URL
         if entry.get("entry_type") in {"misc", "online", "electronic"} and not extract_doi(entry) and not extract_arxiv_id(entry) and entry.get("url"):
-            items.append(_item(key, "UNVERIFIED", "web-resource",
-                               f"Web resource (`{entry.get('url')[:60]}`); confirm link resolves.", "BLOCK"))
+            web_only_keys.append((key, entry.get("url", "")[:60]))
             continue
+        ckey = extract_doi(entry) or extract_arxiv_id(entry) or normalize_text(entry.get("title", ""))
+        key_to_ckey[key] = ckey
+        tasks_by_ckey.setdefault(ckey, entry)
 
-        cache_key = extract_doi(entry) or extract_arxiv_id(entry) or normalize_text(entry.get("title", ""))
-        if cache_key in cache:
-            status, evidence = cache[cache_key]
-        else:
-            try:
-                if extract_arxiv_id(entry) and not extract_doi(entry):
-                    status, evidence = _query_arxiv(entry, fetch_fn)
-                else:
-                    status, evidence = _query_crossref(entry, fetch_fn)
-            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, ET.ParseError, ValueError) as exc:
-                status, evidence = "UNVERIFIED", f"Online lookup unavailable ({type(exc).__name__}: {exc})."
-            cache[cache_key] = (status, evidence)
+    def _lookup_one(entry: dict) -> tuple[str, str]:
+        try:
+            if extract_arxiv_id(entry) and not extract_doi(entry):
+                return _query_arxiv(entry, fetch_fn)
+            return _query_crossref(entry, fetch_fn)
+        except (urllib.error.URLError, urllib.error.HTTPError, http.client.HTTPException,
+                TimeoutError, OSError, json.JSONDecodeError, ET.ParseError, ValueError) as exc:
+            return "UNVERIFIED", f"Online lookup unavailable ({type(exc).__name__}: {exc})."
+
+    cache: dict[str, tuple[str, str]] = {}
+    if fetch_fn is not default_http_fetch or max_workers <= 1:
+        for ckey, ent in tasks_by_ckey.items():
+            cache[ckey] = _lookup_one(ent)
             if delay_seconds > 0:
                 time.sleep(delay_seconds)
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = {pool.submit(_lookup_one, ent): ckey for ckey, ent in tasks_by_ckey.items()}
+            for fut in concurrent.futures.as_completed(futs):
+                cache[futs[fut]] = fut.result()
 
+    for key, u in web_only_keys:
+        items.append(_item(key, "UNVERIFIED", "web-resource", f"Web resource (`{u}`); confirm link resolves.", "BLOCK"))
+
+    for key in offline_report["cited_keys"]:
+        if key not in key_to_ckey:
+            continue
+        status, evidence = cache[key_to_ckey[key]]
         effect = "FAIL" if status == "MISMATCH" else "BLOCK" if status == "UNVERIFIED" else "NONE"
         items.append(_item(key, status, "online-authority", evidence, effect))
 

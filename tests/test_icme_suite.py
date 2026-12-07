@@ -35,49 +35,63 @@ def build_synthetic_icme_pdf(
     pdf_meta_author: str = "",
     metric_val: str = "91.42",
     fill_page6_tight: bool = False,
+    embed_fonts: bool = True,
 ) -> None:
     """Create a realistic two-column PDF matching ieeeconf.cls v1.1 geometry."""
     doc = fitz.open()
+    f_reg = fitz.Font("tiro")
+    f_bold = fitz.Font("tibo")
     w, h = (612, 792) if letter else (595, 842)  # Letter vs A4
     for pno in range(pages):
         pg = doc.new_page(width=w, height=h)
+        tw = fitz.TextWriter(pg.rect)
+
+        def put(pos, text, fontsize=10, bold=False):
+            if embed_fonts:
+                tw.append(pos, text, font=(f_bold if bold else f_reg), fontsize=fontsize)
+            else:
+                pg.insert_text(pos, text, fontsize=fontsize, fontname=("times-bold" if bold else "times-roman"))
+
         if add_margin_linenos:
             for ln_i in range(1, 35):
-                pg.insert_text((22, 60 + ln_i * 18), str(ln_i + pno * 35), fontsize=7, fontname="times-roman")
+                put((22, 60 + ln_i * 18), str(ln_i + pno * 35), fontsize=7)
 
         if pno == 0:
-            pg.insert_text((110, 66), "Cross-Modal Video-Audio Alignment for Multimedia Retrieval", fontsize=20, fontname="times-roman")
+            put((110, 66), "Cross-Modal Video-Audio Alignment for Multimedia Retrieval", fontsize=20)
             if leak_header_author:
-                pg.insert_text((150, 96), leak_header_author, fontsize=12, fontname="times-roman")
-            pg.insert_text((140, 128), "Abstract", fontsize=14, fontname="times-bold")
+                put((150, 96), leak_header_author, fontsize=12)
+            put((140, 128), "Abstract", fontsize=14, bold=True)
             for k in range(8):
-                pg.insert_text((52, 148 + k * 12), f"We study cross-modal multimedia representation learning line {k + 1}.", fontsize=10, fontname="times-roman")
-            pg.insert_text((52, 260), "1. Introduction", fontsize=14, fontname="times-bold")
-            pg.insert_text((52, 281), f"Multimedia retrieval achieves {metric_val} R@1 as shown in Fig. 1 and Table 1 [1], [2].", fontsize=10, fontname="times-roman")
+                put((52, 148 + k * 12), f"We study cross-modal multimedia representation learning line {k + 1}.", fontsize=10)
+            put((52, 260), "1. Introduction", fontsize=14, bold=True)
+            put((52, 281), f"Multimedia retrieval achieves {metric_val} R@1 as shown in Fig. 1 and Table 1 [1], [2].", fontsize=10)
             for k in range(25):
-                pg.insert_text((52, 295 + k * 12), f"Left column body paragraph prose sentence number {k + 1} with normal words.", fontsize=10, fontname="times-roman")
+                put((52, 295 + k * 12), f"Left column body paragraph prose sentence number {k + 1} with normal words.", fontsize=10)
             for k in range(42):
-                pg.insert_text((315, 148 + k * 12), f"Right column body prose sentence {k + 1} citing Fig. 2 and Table 2.", fontsize=10, fontname="times-roman")
+                put((315, 148 + k * 12), f"Right column body prose sentence {k + 1} citing Fig. 2 and Table 2.", fontsize=10)
         elif pno < pages - 1:
-            pg.insert_text((52, 60), f"{pno + 1}. Technical Method", fontsize=14, fontname="times-bold")
+            put((52, 60), f"{pno + 1}. Technical Method", fontsize=14, bold=True)
             for k in range(50):
-                pg.insert_text((52, 81 + k * 12), f"Method analysis line {k + 1} in the left column of page {pno + 1}.", fontsize=10, fontname="times-roman")
-                pg.insert_text((315, 81 + k * 12), f"Experiment details line {k + 1} in the right column of page {pno + 1}.", fontsize=10, fontname="times-roman")
-            pg.insert_text((315, 712), "Fig. 1. Qualitative cross-modal attention comparison at 8pt.", fontsize=8, fontname="times-roman")
+                put((52, 81 + k * 12), f"Method analysis line {k + 1} in the left column of page {pno + 1}.", fontsize=10)
+                put((315, 81 + k * 12), f"Experiment details line {k + 1} in the right column of page {pno + 1}.", fontsize=10)
+            put((315, 712), "Fig. 1. Qualitative cross-modal attention comparison at 8pt.", fontsize=8)
         else:
-            # Final page with References in 8pt
-            pg.insert_text((52, 60), "References", fontsize=14, fontname="times-bold")
-            pg.insert_text((52, 80), "[1] A. Smith and B. Jones, 'Audio-visual pretraining,' in Proc. ICME, 2025, pp. 1-6.", fontsize=8, fontname="times-roman")
-            pg.insert_text((52, 95), "[2] C. Lee, 'Multimodal transformers,' IEEE Trans. Multimedia, vol. 28, pp. 10-22, 2026.", fontsize=8, fontname="times-roman")
+            put((52, 60), "References", fontsize=14, bold=True)
+            put((52, 80), "[1] A. Smith and B. Jones, 'Audio-visual pretraining,' in Proc. ICME, 2025, pp. 1-6.", fontsize=8)
+            put((52, 95), "[2] C. Lee, 'Multimodal transformers,' IEEE Trans. Multimedia, vol. 28, pp. 10-22, 2026.", fontsize=8)
             if fill_page6_tight:
-                pg.insert_text((52, 716), "Bottom of left reference column packed completely tight.", fontsize=8, fontname="times-roman")
-                pg.insert_text((315, 716), "Bottom of right reference column packed completely tight.", fontsize=8, fontname="times-roman")
+                put((52, 716), "Bottom of left reference column packed completely tight.", fontsize=8)
+                put((315, 716), "Bottom of right reference column packed completely tight.", fontsize=8)
             else:
-                pg.insert_text((315, 220), "End of balanced references leaving ample headroom.", fontsize=8, fontname="times-roman")
+                put((315, 220), "End of balanced references leaving ample headroom.", fontsize=8)
 
         if add_page_number:
-            pg.insert_text((300, 765), str(pno + 1), fontsize=10, fontname="times-roman")
+            put((300, 765), str(pno + 1), fontsize=10)
 
+        if embed_fonts:
+            tw.write_text(pg)
+
+    doc.subset_fonts()
     doc.set_metadata({"author": pdf_meta_author, "title": "ICME Test Manuscript"})
     doc.save(str(pdf_path))
     doc.close()

@@ -148,8 +148,10 @@ def measure(pdf):
 
     order = []
     for m in re.finditer(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]", body_upto_refs):
-        for n in re.findall(r"\d+", m.group(1)):
-            n = int(n)
+        raw_ints = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if 0 in raw_ints or (len(raw_ints) >= 3 and len(set(raw_ints)) < len(raw_ints)) or any(x > 90 for x in raw_ints):
+            continue
+        for n in raw_ints:
             if n not in order:
                 order.append(n)
     r["ref_inv"] = sum(1 for i in range(len(order) - 1) if order[i + 1] < order[i])
