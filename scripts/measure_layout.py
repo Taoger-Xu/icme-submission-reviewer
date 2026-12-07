@@ -54,6 +54,7 @@ COL_RIGHT_MIN_MM = 108.8
 COL_RIGHT_MAX_MM = 200.5
 
 HEAD_NUM_RE = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+\S")
+ROMAN_HEAD_RE = re.compile(r"^\s*([IVX]{1,4})\.\s+[A-Z][A-Z0-9\s\-:&/]{2,55}$")
 
 
 def is_footer_pagenum(l, page_h_mm=279.4):
@@ -138,20 +139,25 @@ def analyze_headings(doc):
         for i, r in enumerate(c):
             t = r["text"].strip()
             m = HEAD_NUM_RE.match(t)
-            if not m or len(t) > 75:
+            m_rom = ROMAN_HEAD_RE.match(t) if not m else None
+            if (not m and not m_rom) or len(t) > 75:
                 continue
             sp = max(r["spans"], key=lambda s: len(s["text"]))
             font = sp["font"]
             sz = sp["size"]
             is_bold = any(k in font for k in ("Medi", "Bold", "-B", "CMBX"))
             is_serif = any(k in font for k in ("Rom", "Times", "Nimbus", "TeX", "Termes", "CMR", "CMBX"))
-            if not (is_bold and is_serif):
-                continue
-            num_str = m.group(1)
-            parts = num_str.split(".")
-            sec_numbers.append(parts)
-            # Major headings: depth 1 (e.g., "1. Introduction"), 13.9pt in 10pt ieeeconf, 12pt in 9pt ieeeconf, or 9pt in spconf
-            if len(parts) == 1 and -0.5 <= (sz - body_pt) <= 5.0 and 0 < i < len(c) - 1:
+            if m:
+                if not (is_bold and is_serif):
+                    continue
+                parts = m.group(1).split(".")
+                sec_numbers.append(parts)
+                is_major = len(parts) == 1
+            else:
+                if not is_serif:
+                    continue
+                is_major = True
+            if is_major and -0.5 <= (sz - body_pt) <= 5.0 and 0 < i < len(c) - 1:
                 ab = r["y0_pt"] - c[i - 1]["y1_pt"]
                 be = c[i + 1]["y0_pt"] - r["y1_pt"]
                 if 0 <= ab < 45 and 0 <= be < 45:
