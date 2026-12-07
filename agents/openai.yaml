@@ -1,3 +1,3 @@
-display_name: ICME 2027 Submission Reviewer
-short_description: Condense, typeset, anonymize, and fact-check a LaTeX manuscript for IEEE ICME 2027 (6-page all-inclusive limit on ieeeconf.cls v1.1); layout levers only by default, verified by measurement.
-default_prompt: Use icme-submission-reviewer to bring this manuscript within ICME 2027's 6-page all-inclusive limit (and audit double-blind compliance plus camera-ready headroom). Start with Phase 0 (back up, measure only, write the gap ledger, and stop). Never delete prose, figure panels, or table content without permission, never hack ieeeconf.cls geometry, and run scripts/verify_all.sh to verify gates.
+display_name: ICME 2027 Submission Reviewer & Condenser
+short_description: Lab workflow for IEEE ICME 2027 (ieeeconf.cls v1.1): (1) Student quick self-check & lossless 6-page condensation, (2) 5-lens multimedia reviewer simulation, and (3) G0-G7 release audit with Crossref/arXiv check and SHA-256 advisor approval.
+default_prompt: Use icme-submission-reviewer to check this ICME 2027 manuscript. Start with a quick self-check (or Phase 0 lossless condensation gap report if over 6 pages) without editing my prose or deleting figure/table content.

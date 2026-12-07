@@ -2,29 +2,29 @@
 
 [English](README.md) · **简体中文**
 
-面向 **ICME 2027 投稿作者** 的 LaTeX 论文压页、双盲检查与格式体检工具（适配[官方最新模板](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)）。支持 **Claude Code**、**OpenAI Codex** 等 AI Agent 直接调用，也可作为命令行脚本单独运行。
+面向高校课题组 **“学生自查与无损压页 → 模拟审稿挑刺 → 导师签字放行”** 全流程的 **IEEE ICME 2027 投稿助手**（适配[官方最新模板 `ieeeconf.cls` v1.1](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj) 与[投稿要求](https://2027.ieeeicme.org/authors/initial-author-instructions)）。支持 **Claude Code** 与 **OpenAI Codex**，也可直接用命令行运行。
 
-投稿前你最担心的四件事，它帮你一次解决：
-- **论文超页了**，想压进 **6 页上限（含参考文献）**，但**不想让 AI 乱改你的文字、乱删实验图表**；
-- **怕违反双盲规定被直接拒稿**（漏删致谢或基金号、第一人称自引、实名代码链接、PDF 隐藏属性带出作者真名）；
-- **怕初稿刚好卡满 6 页**，录用后加回真实作者、多单位和致谢直接**撑爆到第 7 页**；
-- **怕格式细节踩坑**（字体未嵌入、Type 3 字体、图表编号乱序、BibTeX 静默丢文献、改排版不小心弄丢实验数据）。
+重点解决课题组投稿 ICME 2027 最头疼的五件事：
+- **论文超页**：想压进 **6 页上限（含参考文献）**，又怕 AI 乱改文字、乱砍图表、弄丢实验数据；
+- **终稿爆页陷阱**：双盲初稿刚好卡满 6 页，录用后加回作者、多单位和致谢直接爆到第 7 页；
+- **双盲与格式被直接拒稿**：漏删致谢/基金号、第一人称自引、补充材料 `.zip` 内部带出真名、字体未嵌入或含 Type 3 字体；
+- **AI 幻觉假文献**：用大模型辅助整理 `.bib` 混入了不存在或张冠李戴的引用；
+- **导师把关难**：实验是否有明显硬伤？导师看完同意后，学生上传前又私自改坏了怎么办？
 
 ---
 
-## 核心功能
+## 核心功能（对应课题组三步流程）
 
-1. **无损压页（默认一个字不改、不删任何图表内容）**
-   - 分三步走：**先测量缺口 → 再压图表与表格留白 → 最后做正文微排版与文献紧凑化**。
-   - **严守红线**：绝不擅自改写句子、不砍表格指标列、不删子图、不违规改页边距。如果纯排版手段用尽还差几行，只会把“删哪 2～3 个词能省 1 行”列成建议交给你拍板。
-2. **ICME 2027 格式合规体检**
-   - 自动检查总页数（常规论文 ≤ 6 页 / Demo ≤ 2 页 / Rebuttal ≤ 1 页）、纸张尺寸、字号规范、摘要词数（100–150 词）、禁用页码、字体 100% 嵌入与无 Type 3 字体。
-3. **双盲泄密排查 & 终稿空间预警**
-   - 自动扫描审稿 PDF 中的真实姓名、单位、邮箱、PDF 隐藏元数据、未隐藏的致谢/基金脚注、`"our previous work"` 类自引和实名 GitHub 链接。
-   - 提前测算录用后切回实名模式（`cameraready`）所需的额外空间，防止终稿超页。
-4. **文献核对与实验数字防丢**
-   - 检查正文引用与参考文献列表是否一一对应，揪出缺页码/年份及 `.bib` 语法错误导致的漏文献。
-   - 每次修改后自动比对前后两版 PDF 的全部数字，确保实验结果零丢失。
+### 第一步：学生自查与无损压页（`quick` + `condense`）
+- **日常秒级自查（`quick`，只读）**：快速扫描格式违禁宏（如 `\resizebox`、负 `\vspace`、图上表下颠倒）、双盲隐患与夸大措辞，每次最多只列**最紧迫的 5 项修改**。
+- **无损压页排版（`condense`，默认一字不改）**：按“先测缺口 → 压图表留白 → 正文微排版与文献紧凑化”把论文压进 6 页（Demo 为 2 页），**绝不删改句子、不砍表格列或子图、自动核对前后所有实验数字零丢失**，并提前留出终稿加回作者的空间。若纯排版不够，只列删词建议由作者决定。
+
+### 第二步：资深审稿人模拟压力测试（`reviewer`，只读）
+- 模拟挑剔的多媒体顶会审稿人，从 **5 个维度**（创新定位、公式与跨模态机制、算力/FPS 公平对比与消融解耦、定性可视化说服力、可复现性）及 **12 类高频拒稿攻击点**打分（`1–10` 分 + `READY: YES / ALMOST / NO`），给出最小补救方案与 **Rebuttal 答辩防御看板（Defense Board）**。
+
+### 第三步：终版八道铁闸与导师签字锁（`release`，只读 + 防篡改）
+- **八道准入关卡（`G0–G7`）**：隔离重编译防源码与 PDF 不一致、**联网查 Crossref / arXiv 逐条核验文献真伪**、解包扫描补充材料 `.zip`（≤ 20 MB）内部是否残留真名或 `.git`/`__MACOSX`、生成关键页截图与可视化看板图 `GATE_DASHBOARD.png`。
+- **导师签字哈希锁**：全部过关并经导师口头确认后，生成绑定全套文件 SHA-256 哈希的 `FINAL_APPROVED.png`。**此后哪怕改动 1 个字节，上传前校验即刻失效**，杜绝带病抢交。
 
 ---
 
@@ -32,68 +32,66 @@
 
 ### 1. 安装
 
-需已安装 TeX 环境（含 `latexmk`）和 Python 3.8+（建议同时装好 `poppler-utils` / `brew install poppler` 用于字体检查）：
+需已安装 TeX 环境（含 `latexmk`）、Python 3.8+ 及 `poppler-utils`（macOS: `brew install poppler`；Ubuntu: `sudo apt install poppler-utils`）：
 
 ```bash
 pip install pymupdf
-```
-
-将本仓库克隆到你常用的 AI Agent 技能目录（或直接克隆到本地使用脚本）：
-
-```bash
-# Claude Code
 git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/skills/icme-submission-reviewer
-
-# OpenAI Codex
-git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.codex/skills/icme-submission-reviewer
+# Codex 用户克隆到：~/.codex/skills/icme-submission-reviewer
 ```
 
-### 2. 动手前先备份论文源码
+### 2. 三步标准用法（支持 AI 对话或命令行）
 
-排版压页随时可能需要回退，开始前请务必备份整个源码目录并留一份初始 PDF：
+压页前请先在论文目录做好备份：`git add -A && git commit -m "backup"`，并留存一份 `backup/baseline.pdf`。
 
+#### ① 学生自查与无损压页
+- **在 Claude Code / Codex 中说**：
+  > 用 `icme-submission-reviewer` 先对当前论文做一次 `quick` 快速自查；如果超过 6 页，启动 `condense` 无损压页（双盲模式，预留终稿作者空间）：先只测量并给出缺口报告停下等我确认，不要改我的文字，不要删图表内容。
+- **或用命令行**：
+  ```bash
+  # 日常快速自查（输出最多 5 条待修项）
+  python3 $SKILL_DIR/scripts/audit.py --mode quick --input .
+  # 压页过程中一键重编译 + 版面/双盲/孤行/文献/实验数字防丢全检
+  bash $SKILL_DIR/scripts/verify_all.sh main.tex --backup backup/baseline.pdf
+  ```
+
+#### ② 模拟审稿挑刺（定稿前压力测试）
+- **在 Claude Code / Codex 中说**：
+  > 用 `icme-submission-reviewer` 的 `reviewer` 模式模拟 ICME 资深审稿人，给这篇论文 1-10 打分，按风险排序指出最容易被拒稿的漏洞和最小补救方案，给出 `READY: YES/ALMOST/NO` 结论及 Defense Board。
+
+#### ③ 终版 `G0–G7` 铁闸与导师签字放行（交 CMT 前必跑）
 ```bash
-git add -A && git commit -m "backup before condense"
-mkdir -p backup && cp main.pdf backup/baseline.pdf
+# 1. 跑终版八道关卡（隔离编译 + 联网查假文献 + 扫补充材料 zip + 出看板图和截图）
+python3 $SKILL_DIR/scripts/audit.py --mode release --track regular \
+  --input . --supplement supp.zip \
+  --identity-term "Xiamen University" --identity-term "YourLabName" \
+  --output ./icme27-audit
+
+# 2. 按提示填完 manual/ 下两份视觉与主张核对 JSON 后解锁 G5、G6，把 GATE_DASHBOARD.png 和 screenshots/ 发给导师审阅
+
+# 3. 拿到导师明确口头同意后，记录签字并锁定全套文件哈希
+python3 $SKILL_DIR/scripts/gate_tool.py approve --audit-dir ./icme27-audit \
+  --approver "导师姓名" --confirmation "导师已审阅看板截图与终版PDF，同意提交CMT。"
+
+# 4. 上传 CMT 前最后一秒校验文件未被篡改
+python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
 ```
-
-### 3. 开始使用
-
-#### 方式一：交给 AI Agent 自动处理（推荐）
-
-在你的论文目录下打开 Claude Code 或 Codex，直接输入：
-
-- **双盲初稿压页 + 合规检查**：
-  > 用 `icme-submission-reviewer` 帮我把这篇论文压进 ICME 2027 的 6 页限制（双盲模式），并留出终稿加回作者和致谢的空间。先只做测量并给出缺口报告，停下等我确认；不要改我的文字，不要删图表内容。
-
-- **录用后终稿（Camera-Ready）恢复实名防超页**：
-  > 论文已录用，用 `icme-submission-reviewer`（`camera-ready` 模式）恢复作者、单位和致谢，确保全文含参考文献控制在 6 页内且末页双栏对齐。
-
-- **Demo 赛道（2 页单盲）**：
-  > 用 `icme-submission-reviewer` 按 ICME 2027 `demo` 赛道（2 页上限，单盲）检查并压缩当前论文版面。
-
-#### 方式二：命令行直接跑体检脚本
-
-在论文目录下运行（将 `$SKILL_DIR` 替换为本仓库路径，如 `~/.claude/skills/icme-submission-reviewer`）：
-
-```bash
-# 一键编译并跑完所有检查（版面 + 双盲 + 孤行 + 文献 + 数字防丢）
-bash $SKILL_DIR/scripts/verify_all.sh main.tex --backup backup/baseline.pdf
-```
-
-也可以按需单独运行某个脚本：
-
-| 脚本 | 作用 |
-|---|---|
-| `scripts/measure_layout.py main.pdf` | 检查页数、溢出行数、字号、字体嵌入、摘要字数与编译警告（Demo 加 `--track demo`） |
-| `scripts/check_anonymity.py main.pdf --main main.tex` | 检查双盲泄密隐患，并评估终稿恢复作者后的第 6 页剩余空间（终稿加 `--mode camera-ready`） |
-| `scripts/find_runts.py main.pdf --main main.tex` | 找出末行只有 1～2 个词、白占一行的段落与图表标题 |
-| `scripts/check_citations.py --main main.tex` | 检查漏引、未引、重复文献以及 `.bib` 常见格式错误 |
-| `scripts/diff_numbers.py backup/baseline.pdf main.pdf` | 对比修改前后两版 PDF，确认没有弄丢任何实验数字 |
-| `scripts/corpus_baseline.py papers/ --also main.pdf` | 将你的论文版面指标与本地收集的已录用论文做并排对比 |
+*（注：投 Demo 赛道将 `--track regular` 换为 `--track demo`；录用后排终稿在 `verify_all.sh` 加 `--mode camera-ready`。）*
 
 ---
 
-## 开源许可
+## 仓库脚本速查
 
-MIT License —— 详见 [LICENSE](LICENSE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))；衍生自 [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense)（MIT © 2026 WaIdo）。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新通知为准。
+| 脚本 | 作用 |
+|---|---|
+| `scripts/audit.py` | `quick` 日常自查（Top-5 待办）与 `release` 终版 `G0–G7` 八道铁闸审计 |
+| `scripts/gate_tool.py` | 录入人工核验记录、导师口头签字放行（`approve`）与上传前 SHA-256 校验（`verify`） |
+| `scripts/online_citations.py` | 离线 `.bib` 查错 + 联网请求 Crossref / arXiv 核验参考文献真伪 |
+| `scripts/verify_all.sh` | 压页阶段一键重编译 + 串联版面、双盲、孤行、文献、实验数字零丢失检查 |
+| `scripts/measure_layout.py` / `check_anonymity.py` / `find_runts.py` / `diff_numbers.py` | 单项版面测量、双盲与终稿余量检查、末行孤词定位、修改前后实验数字比对 |
+
+---
+
+## 开源许可与致谢
+
+MIT License —— 详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu))。压页测量方法衍生自 [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense)，课题组关卡与导师签字工作流受 [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer) 启发。投稿前请始终以 [ICME 2027 官网](https://2027.ieeeicme.org/) 最新公告为准。

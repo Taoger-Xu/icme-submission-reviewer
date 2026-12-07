@@ -90,7 +90,8 @@ def discover_inputs(main_tex):
             return
         seen.add(p)
         out.append(p)
-        src = re.sub(r"(?m)^\s*%.*$", "", open(p, errors="ignore").read())
+        with open(p, encoding="utf-8", errors="ignore") as fh:
+            src = re.sub(r"(?m)^\s*%.*$", "", fh.read())
         for m in re.finditer(r"\\(?:input|include)\{([^}]+)\}", src):
             t = m.group(1).strip()
             t = t if t.endswith(".tex") else t + ".tex"
@@ -125,7 +126,8 @@ def inspect_tex(main_tex):
     tex_files = discover_inputs(main_tex)
     combined_nc = []
     for f in tex_files:
-        raw = open(f, errors="ignore").read()
+        with open(f, encoding="utf-8", errors="ignore") as fh:
+            raw = fh.read()
         nc = re.sub(r"(?m)^\s*%.*$", "", raw)
         combined_nc.append((os.path.basename(f), nc))
 

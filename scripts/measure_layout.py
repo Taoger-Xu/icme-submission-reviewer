@@ -56,8 +56,15 @@ COL_RIGHT_MAX_MM = 200.5
 HEAD_NUM_RE = re.compile(r"^\s*(\d+(?:\.\d+)*)\.?\s+\S")
 
 
-def is_margin_lineno(x0_mm, x1_mm, text):
-    """Return True if a short numeric line sits in the outer/gutter lineno margin."""
+def is_footer_pagenum(l, page_h_mm=279.4):
+    """Standalone 1-3 digit token below the 253.6-255.2 mm IEEE print area."""
+    return l["y0"] > 255.6 and bool(re.fullmatch(r"\s*\d{1,3}\s*", l["text"]))
+
+
+def is_margin_lineno(x0_mm, x1_mm, y0_mm, page_h_mm, text):
+    """Return True if a short numeric line sits in the outer/gutter lineno margin within the text block."""
+    if y0_mm > 255.6:
+        return False
     t = text.strip()
     if not re.fullmatch(r"\d{1,4}", t):
         return False
@@ -69,6 +76,7 @@ def is_margin_lineno(x0_mm, x1_mm, text):
 def lines_of(page, strip_lineno=True):
     """Return list of text-line dicts in mm, optionally excluding review margin line numbers."""
     out = []
+    page_h_mm = page.rect.height * MM
     for b in page.get_text("dict")["blocks"]:
         if b.get("type", 0) != 0:
             continue
@@ -80,7 +88,7 @@ def lines_of(page, strip_lineno=True):
             text = "".join(s["text"] for s in spans)
             if not text.strip():
                 continue
-            if strip_lineno and is_margin_lineno(x0, x1, text):
+            if strip_lineno and is_margin_lineno(x0, x1, y0, page_h_mm, text):
                 continue
             out.append(dict(
                 x0=x0, y0=y0, x1=x1, y1=y1,
@@ -273,14 +281,20 @@ def main():
     R["page_size_pt"] = [round(doc[0].rect.width, 1), round(doc[0].rect.height, 1)]
     R["is_letter"] = abs(doc[0].rect.width - 612.0) < 1.5 and abs(doc[0].rect.height - 792.0) < 1.5
 
-    # ---- columns & overflow measurement -----------------------------------
+    # ---- columns, page numbers & overflow measurement ---------------------
     mid = doc[0].rect.width * MM / 2.0
     cols = []
     all_lines = []
     raw_lines_with_lineno = []
+    pn = []
     for pi, page in enumerate(doc):
-        ls = lines_of(page, strip_lineno=True)
+        page_h_mm = page.rect.height * MM
+        ls_all = lines_of(page, strip_lineno=True)
         ls_raw = lines_of(page, strip_lineno=False)
+        for l in ls_all:
+            if is_footer_pagenum(l, page_h_mm):
+                pn.append(dict(page=pi + 1, text=l["text"].strip()))
+        ls = [l for l in ls_all if not is_footer_pagenum(l, page_h_mm)]
         all_lines.append(ls)
         raw_lines_with_lineno.append(ls_raw)
         L = [l for l in ls if (l["x0"] + l["x1"]) / 2.0 < mid]
@@ -293,6 +307,7 @@ def main():
             right_bottom=round(max(l["y1"] for l in Rr), 1) if Rr else None,
         ))
     R["columns"] = cols
+    R["page_numbers_found"] = pn
     review_linenos_detected = sum(len(r) - len(c) for r, c in zip(raw_lines_with_lineno, all_lines)) > 5
     R["review_line_numbers_detected"] = review_linenos_detected
 
@@ -319,14 +334,6 @@ def main():
             if c["right_bottom"] and c["right_top"]:
                 overflow_mm += max(0.0, c["right_bottom"] - c["right_top"])
     R["overflow_mm"] = round(overflow_mm, 1)
-
-    # ---- forbidden page numbers -------------------------------------------
-    pn = []
-    for pi, ls in enumerate(all_lines):
-        for l in ls:
-            if l["y0"] > ref_bottom + 2.0 and re.fullmatch(r"\s*\d{1,3}\s*", l["text"]):
-                pn.append(dict(page=pi + 1, text=l["text"].strip()))
-    R["page_numbers_found"] = pn
 
     # ---- headings & orphan subsections ------------------------------------
     hs = analyze_headings(doc)
@@ -518,7 +525,7 @@ def main():
           + ("  [review margin line numbers filtered]" if review_linenos_detected else ""))
     if overflow_mm > 0:
         est_lines = round(overflow_mm / line_mm, 1)
-        print(f"!! overflow beyond page {target_pages}: {overflow_mm} mm (~{est_lines} body lines at {detected_body_pt}pt)")
+        print(f"!! overflow beyond page {target_pages}: {overflow_mm:.1f} mm (~{est_lines} body lines at {detected_body_pt}pt)")
 
     if R["pdf_fonts"]:
         pf = R["pdf_fonts"]

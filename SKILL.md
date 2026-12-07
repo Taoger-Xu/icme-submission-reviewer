@@ -1,35 +1,51 @@
 ---
 name: icme-submission-reviewer
-description: "Fit, typeset, anonymize, and fact-check a LaTeX manuscript for IEEE ICME 2027 (6-page all-inclusive regular/special-session limit or 2-page demo limit on ieeeconf.cls v1.1) through measured layout changes."
+description: "ICME 2027 lab submission workflow on ieeeconf.cls v1.1 across three stages: (1) Student Self-Check & Lossless 6-Page Condensation (quick / condense), (2) Advisory Multimedia Reviewer Simulation with Defense Board (reviewer), and (3) Read-Only G0-G7 Release Gatekeeper with Crossref/arXiv citation verification and SHA-256 Advisor Approval (release)."
 ---
 
-# ICME 2027 paper condensation & compliance
+# ICME 2027 Submission Reviewer, Condenser & Lab Gatekeeper
 
-Use the user's target track (`regular` / `special-session` = 6 pages all-inclusive, double-blind; `demo` = 2 pages all-inclusive, single-blind; `rebuttal` = 1 page) and the official IEEE SPS template (`ieeeconf.cls` v1.1) to establish page limits, typography (`10pt` body, `8pt` captions/tables/footnotes/references), and double-blind requirements.
+Select the exact workflow requested by the user. Keep read/write boundaries strict: **`quick`, `reviewer`, and `release` are 100% read-only** (never modify manuscript files or upload to CMT). **Only `condense` may edit LaTeX files**, and by default it applies **layout-only** changes without altering a single word of prose, figure panel, table metric, or scientific claim.
 
-Default strictly to layout changes that preserve the author's prose, numerical results, citations, and figure/table content. A request to condense or format a manuscript does **not** authorize deleting words, cutting metrics/panels, weakening scientific claims, or overriding `ieeeconf.cls` geometry/spacing parameters. If the user explicitly authorizes prose editing, preserve meaning and verify every affected number and claim.
+| Stage & Workflow | Trigger | Output | Read/Write Authority |
+|---|---|---|---|
+| **1a. `quick`** (Student fast check) | quick check, daily iterate, what to fix next | `QUICK_REPORT.md` (<= 5 priority actions) + `FINDINGS.json` | **Read-only**; creates no Gate or approval files |
+| **1b. `condense`** (Student lossless condensing) | over 6 pages, condense, fit page budget, camera-ready fit | Phase 0 Gap Ledger -> Phase A Floats/Tables -> Phase B Micro-typesetting + `verify_all.sh` | **Layout-only edits** after Phase 0 snapshot; zero prose/data deletion |
+| **2. `reviewer`** (Academic stress test) | score paper, mock review, weaknesses, defense board | One advisory `REVIEW_REPORT.md` (1-10 score, `READY`, Defense Board) | **Read-only**; never changes Gate state or approves submission |
+| **3. `release`** (Final G0-G7 + Advisor lock) | release audit, G0-G7 gates, advisor approval, ready to upload | `AUDIT_REPORT.md`, `GATE_DASHBOARD.png`, `screenshots/`, `APPROVAL_PACKET.md` -> `FINAL_APPROVED.png` | **Read-only** + isolated build + online Crossref/arXiv check + SHA-256 hash lock |
 
-## Phased workflow and completion gates
+## Workflow instructions
 
-1. **Snapshot & Phase 0 (Measure only, then stop)** — Commit or back up the entire source directory and retain a baseline PDF. Run `measure_layout.py`, `check_anonymity.py`, `find_runts.py`, and `check_citations.py`. Account for **camera-ready headroom** (a `doubleanonymous` draft at 6.00 pages will overflow onto page 7 once real authors, affiliations, `\thanks`, and `acknowledgments` are restored in `cameraready` mode). Deliver the measured **gap ledger** and stop for confirmation if prose/reference cuts will be needed.
-2. **Phase A (Floats, tables, and visual packing)** — Crop external whitespace inside figure bounding boxes, pack multi-panel figures cleanly, tighten `booktabs`/`siunitx` tables without dropping rows/columns, place floats at `[t]` in first-citation order, rebuild, and report measured `mm` saved.
-3. **Phase B (Body micro-typesetting, bibliography, anonymity, and fact-check)** — Enable `microtype`, clear `<= 2`-word runts via `\-` hyphenation or targeted `\looseness=-1` (revert any `\looseness` that saves 0 lines), clean `IEEEtran.bst` bibliography bloat (`@IEEEtranBSTCTL` / IEEE abbreviations / `\IEEEtriggeratref{XX}` column balancing), audit double-blind leaks and high-risk non-numeric claims, and run `scripts/verify_all.sh` against the baseline PDF.
+### Stage 1a: `quick` (Daily self-check)
+Run `python3 <skill-root>/scripts/audit.py --mode quick --track <regular|demo|rebuttal> --input <paper-dir-or-pdf>`. Focus the user on at most the top 5 actions. If page count exceeds the track ceiling (6p `regular`, 2p `demo`, 1p `rebuttal`), recommend Stage 1b (`condense`).
 
-Ask the user only for prose/reference deletion approval, double-blind self-citation rewrites, ambiguous factual discrepancies, or whether a workshop track explicitly permits `[9pt]`. Never fabricate data, silently delete evidence, hack `\textwidth` / `\vspace{-...}`, or shrink figures until labels become unreadable.
+### Stage 1b: `condense` (Lossless page condensation & compliance)
+1. **Phase 0 (Backup & Measure Only, then STOP)**: Ensure git commit or directory backup + baseline PDF exist. Run `measure_layout.py`, `check_anonymity.py`, `find_runts.py`, and `check_citations.py`. Account for `[cameraready]` author/acknowledgment headroom on page 6. Report the measured **Gap Ledger** and stop for confirmation.
+2. **Phase A (Floats & Tables)**: Crop external figure bbox whitespace, pack multi-panel figures, tighten `booktabs`/`siunitx` tables (figure captions below, table captions above), enforce `[t]` placement and monotonic citation order.
+3. **Phase B (Micro-typesetting & Bibliography)**: Enable `microtype`, clear `<= 2`-word runts via `\-` hyphenation or verified `\looseness=-1`, trim `IEEEtran.bst` URL bloat via `@IEEEtranBSTCTL` and balance page-6 columns with `\IEEEtriggeratref{XX}`, and pass `scripts/verify_all.sh --backup <baseline.pdf>`. Never hack `ieeeconf.cls` margins/skips or delete prose/evidence; propose 2-3 word trims to the author if layout levers run out.
+
+### Stage 2: `reviewer` (Multimedia senior reviewer simulation)
+Read [reviewer-mode](references/reviewer-mode.md) and follow [REVIEW_REPORT.template.md](assets/REVIEW_REPORT.template.md). Evaluate all 5 multimedia lenses and 12 rejection attack patterns. Anchor every critique in an exact paper location or missing comparison. Never invent fake flaws, never call an unverified citation hallucinated, and never alter `GATE_STATE.json`.
+
+### Stage 3: `release` & Advisor Approval (`G0-G7`)
+Read [gates-and-approval](references/gates-and-approval.md). Ask the user for `--identity-term` values (author names, university, lab, grant IDs) rather than guessing.
+1. Run `python3 <skill-root>/scripts/audit.py --mode release --track <track> --input <dir> [--supplement supp.zip] --identity-term '...' --output <audit-dir>`.
+2. Guide manual verification of `screenshots/` (`manual/G5_VISUAL_REVIEW.json`) and claims + `UNVERIFIED` citations (`manual/G6_CLAIM_EVIDENCE.json`) via `scripts/gate_tool.py set-gate`. Deterministic `FAIL` gates are locked until the manuscript is fixed and `release` is rerun.
+3. When `G0-G7` all pass, present `GATE_DASHBOARD.png`, `APPROVAL_PACKET.md`, and `screenshots/` and state: `AWAITING ADVISOR APPROVAL. NOT YET APPROVED FOR CMT SUBMISSION.`
+4. Run `scripts/gate_tool.py approve` **only** after explicit oral advisor confirmation, and run `scripts/gate_tool.py verify` right before CMT upload.
 
 ## Load references by operation
 
-- ICME 2027 track budgets, double-blind rules, and `ieeeconf.cls` v1.1 behavior: [rules](references/rules.md).
-- Official `ieeeconf.cls` v1.1 measured geometry and corpus comparison: [measurements](references/measurements.md).
-- Gap ledger, camera-ready headroom, and compliant layout levers: [compression](references/compression.md).
-- Double-blind leak audit and compact `cameraready` author/affiliation blocks: [anonymity and authors](references/anonymity-and-authors.md).
-- Auditing non-numeric and comparative claims without over-correcting: [fact checking](references/fact-check.md).
-- Diagnosing silent `ieeeconf.cls`, review line-number, float, and BibTeX traps: [pitfalls](references/pitfalls.md).
+- ICME 2027 track rules, deadlines & `ieeeconf.cls` v1.1 internals: [rules](references/rules.md)
+- Official `ieeeconf.cls` v1.1 measured geometry & camera-ready space budget: [measurements](references/measurements.md)
+- 6-page gap ledger & compliant layout levers: [compression](references/compression.md)
+- Double-blind leak audit & compact `cameraready` author blocks: [anonymity and authors](references/anonymity-and-authors.md)
+- Five-lens ICME reviewer simulation & 12 attack patterns: [reviewer mode](references/reviewer-mode.md)
+- `G0-G7` release gates & SHA-256 advisor approval protocol: [gates and approval](references/gates-and-approval.md)
+- Auditing non-numeric claims without over-correcting: [fact checking](references/fact-check.md)
+- Diagnosing silent `ieeeconf.cls`, review line-number, float & BibTeX traps: [pitfalls](references/pitfalls.md)
 
 ## License and attribution
 
-MIT — see `LICENSE`. Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu).
+MIT — see `LICENSE` and `NOTICE`. Copyright (c) 2026 Jintao Xu (github.com/Taoger-Xu).
 Source: https://github.com/Taoger-Xu/icme-submission-reviewer
-Adapted from [icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense), Copyright (c) 2026 WaIdo (MIT License).
-
-Preserve copyright notices and SPDX headers when copying or modifying this skill. The IEEE/ICME templates (`ieeeconf.cls`, `IEEEtran.bst`) retain their own licenses (LPPL 1.3c / IEEE).

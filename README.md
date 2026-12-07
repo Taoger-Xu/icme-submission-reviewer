@@ -2,29 +2,29 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-A LaTeX condensation, double-blind audit, and format-check toolkit for **IEEE ICME 2027 authors** (aligned with the [official guidelines](https://2027.ieeeicme.org/authors/initial-author-instructions) and [IEEE SPS template](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)). Works directly as an AI skill in **Claude Code** and **OpenAI Codex**, or standalone from the command line.
+An end-to-end **IEEE ICME 2027 submission skill and CLI gatekeeper** built for research labs around a three-step workflow: **Student Self-Check & Lossless Condensation → Reviewer Stress-Test → Advisor Sign-Off** (aligned with the [official ICME 2027 instructions](https://2027.ieeeicme.org/authors/initial-author-instructions) and [`ieeeconf.cls` v1.1 template](https://www.overleaf.com/latex/templates/ieee-signal-processing-society-conference-and-workshop-template/xdqvgfmfghwj)). Works in **Claude Code** and **OpenAI Codex**, or directly from the terminal.
 
-Built for the four problems authors care about most before the deadline:
-- **Over the page limit**: Fit your paper into **≤ 6 pages (including references)** *without* letting AI rewrite your prose or cut your figures and tables;
-- **Double-blind desk-rejection risks**: Catch forgotten acknowledgments/grants, `"our previous work"` self-citations, non-anonymous GitHub links, and author names hidden in PDF metadata;
-- **The camera-ready page-7 trap**: Avoid packing a blind draft to `6.00` pages only to spill onto page 7 once real authors, affiliations, and acknowledgments are restored upon acceptance;
-- **Format & silent build bugs**: Catch unembedded or Type 3 fonts, out-of-order floats, silently dropped BibTeX entries, and accidentally deleted experimental numbers.
+Solves the five problems that derail ICME submissions before the deadline:
+- **Over the 6-page limit**: Fit into **≤ 6 pages (including references)** *without* letting AI rewrite your prose, drop figure panels/table rows, or lose experimental numbers;
+- **The camera-ready page-7 trap**: Avoid packing a blind draft to `6.00` pages only to spill onto page 7 once authors, affiliations, and acknowledgments return upon acceptance;
+- **Double-blind & format desk-rejections**: Catch unhidden acknowledgments/grants, `"our previous work"` self-citations, author leaks inside `supp.zip`, unembedded/Type 3 fonts, and wrong caption positions;
+- **Hallucinated `.bib` citations**: Catch fabricated or mismatched DOIs/arXiv entries generated during AI-assisted literature drafting;
+- **Advisor sign-off drift**: Prevent last-minute unreviewed edits after the advisor approves the paper.
 
 ---
 
-## Core Features
+## Core Features (Three-Step Lab Workflow)
 
-1. **Lossless Page Condensation (Zero Text Edits, Zero Cut Figures/Tables)**
-   - Runs in three controlled steps: **measure the gap → tighten figures & tables → fine-tune body typesetting & bibliography**.
-   - **Strict red lines**: Never rewrites your sentences, never drops table columns or figure panels, and never hacks template margins. If layout alone cannot close the gap, it stops and lists exact 2–3 word trim suggestions for *you* to decide.
-2. **ICME 2027 Format Compliance Check**
-   - Verifies page limits (Regular/Special Session ≤ 6 pages / Demo ≤ 2 pages / Rebuttal ≤ 1 page), US Letter size, font rules, abstract word count (100–150 words), no page numbers, 100% embedded fonts, and zero Type 3 fonts.
-3. **Double-Blind Leak Audit & Camera-Ready Space Forecast**
-   - Scans both `.tex` and the compiled PDF (including PDF metadata) for leaked author names, affiliations, emails, visible grant notes, first-person self-citations, and non-anonymous links.
-   - Estimates the extra space needed when switching back to `cameraready` mode so your accepted paper still fits in 6 pages.
-4. **Bibliography Audit & Experimental Number Safeguard**
-   - Verifies every citation matches `.bib` and `.bbl`, catching missing years/pages and `.bib` syntax traps that silently drop references.
-   - Compares all numbers before and after every edit to guarantee zero experimental results are lost.
+### Step 1: Student Self-Check & Lossless Condensation (`quick` + `condense`)
+- **Daily Fast Check (`quick`, read-only)**: Scans forbidden layout hacks (`\resizebox`, negative `\vspace`, swapped figure/table caption placement), anonymity leaks, and overclaims in seconds, returning **at most the top 5 priority fixes**.
+- **Lossless 6-Page Condensation (`condense`, zero prose edits)**: Condenses papers into ≤ 6 pages (or ≤ 2 pages for Demos) via *measure gap → tighten figures/tables → fine-tune body typesetting & bibliography*. **Never edits your words, never cuts panels/metrics, verifies zero lost numbers**, and reserves page-6 room for camera-ready authors.
+
+### Step 2: Senior Reviewer Stress-Test (`reviewer`, read-only)
+- Simulates a skeptical ICME senior reviewer across **5 multimedia lenses** (novelty, cross-modal soundness, matched-budget baselines & ablations, visual/qualitative honesty, reproducibility) and **12 rejection attack patterns**, producing a `1–10` score, `READY: YES / ALMOST / NO`, minimum safe fixes, and a **Rebuttal Defense Board**.
+
+### Step 3: Final `G0–G7` Gatekeeper & Advisor Hash Lock (`release`, read-only)
+- **Eight Release Gates (`G0–G7`)**: Runs an isolated `latexmk` build (verifying source matches the PDF), **verifies cited papers online via Crossref & arXiv**, inspects inside supplemental `.zip` (≤ 20 MB) for hidden identity/OS leaks, and renders page screenshots + `GATE_DASHBOARD.png`.
+- **SHA-256 Advisor Approval Lock**: Once all gates pass and the advisor gives oral approval, `gate_tool.py approve` issues `FINAL_APPROVED.png` bound to every tracked file's SHA-256 hash. **Any 1-byte post-approval edit immediately invalidates pre-upload verification.**
 
 ---
 
@@ -32,68 +32,67 @@ Built for the four problems authors care about most before the deadline:
 
 ### 1. Install
 
-Requires a TeX distribution with `latexmk` and Python 3.8+ (plus `poppler-utils` / `brew install poppler` recommended for font embedding checks):
+Requires TeX (`latexmk`), Python 3.8+, and `poppler-utils` (`brew install poppler` / `sudo apt install poppler-utils`):
 
 ```bash
 pip install pymupdf
-```
-
-Clone into your AI agent's skills folder (or anywhere locally to run the scripts):
-
-```bash
-# Claude Code
 git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.claude/skills/icme-submission-reviewer
-
-# OpenAI Codex
-git clone https://github.com/Taoger-Xu/icme-submission-reviewer.git ~/.codex/skills/icme-submission-reviewer
+# For Codex: ~/.codex/skills/icme-submission-reviewer
 ```
 
-### 2. Back Up Your Paper First
+### 2. Three-Step Workflow (AI Agent or CLI)
 
-Always snapshot your full LaTeX folder and keep a baseline PDF before condensing:
+Before condensing, always snapshot your paper folder (`git add -A && git commit -m "backup"`) and copy `main.pdf` to `backup/baseline.pdf`.
 
+#### Step 1: Student Self-Check & Lossless Condensation
+- **Ask Claude Code / Codex**:
+  > Use `icme-submission-reviewer` to run a `quick` self-check on this paper. If it exceeds 6 pages, run `condense` (double-blind, reserving camera-ready author space): measure and show me the gap report first, then wait for confirmation. Do not edit my prose or cut figure/table content.
+- **Or via CLI**:
+  ```bash
+  # Fast top-5 action check
+  python3 $SKILL_DIR/scripts/audit.py --mode quick --input .
+  # Rebuild + verify layout, anonymity, runts, citations & zero lost numbers during condensation
+  bash $SKILL_DIR/scripts/verify_all.sh main.tex --backup backup/baseline.pdf
+  ```
+
+#### Step 2: Reviewer Simulation
+- **Ask Claude Code / Codex**:
+  > Use `icme-submission-reviewer` in `reviewer` mode. Score this ICME paper 1-10, rank the top acceptance risks with minimum fixes, give `READY: YES/ALMOST/NO`, and generate the Defense Board.
+
+#### Step 3: Final `G0–G7` Audit & Advisor Approval (Before CMT Upload)
 ```bash
-git add -A && git commit -m "backup before condense"
-mkdir -p backup && cp main.pdf backup/baseline.pdf
+# 1. Run full G0-G7 release audit (isolated build + Crossref/arXiv check + supp.zip scan + dashboard)
+python3 $SKILL_DIR/scripts/audit.py --mode release --track regular \
+  --input . --supplement supp.zip \
+  --identity-term "Example University" --identity-term "YourLabName" \
+  --output ./icme27-audit
+
+# 2. Complete manual/G5_VISUAL_REVIEW.json & G6_CLAIM_EVIDENCE.json, unlock G5/G6 via gate_tool.py set-gate,
+#    and show GATE_DASHBOARD.png + screenshots/ to your advisor.
+
+# 3. After explicit oral advisor confirmation, record approval & lock file hashes
+python3 $SKILL_DIR/scripts/gate_tool.py approve --audit-dir ./icme27-audit \
+  --approver "Prof. Advisor Name" --confirmation "Advisor reviewed dashboard, screenshots, and PDF and approved CMT upload."
+
+# 4. Verify zero post-approval file changes immediately before CMT upload
+python3 $SKILL_DIR/scripts/gate_tool.py verify --audit-dir ./icme27-audit
 ```
-
-### 3. Run
-
-#### Option A: With Claude Code / Codex (Recommended)
-
-Open your agent in the paper's folder and ask:
-
-- **Double-blind submission (condense to ≤ 6 pages + compliance check)**:
-  > Use `icme-submission-reviewer` to fit this paper within ICME 2027's 6-page limit (double-blind) while keeping room for camera-ready authors and acknowledgments. Measure first, show me the gap report, and wait for my confirmation. Do not edit my text or cut any figure/table content.
-
-- **Accepted Camera-Ready paper**:
-  > Use `icme-submission-reviewer` in `camera-ready` mode to restore authors, affiliations, and acknowledgments while keeping the full paper within 6 pages with balanced final columns.
-
-- **Demo paper (≤ 2 pages, single-blind)**:
-  > Use `icme-submission-reviewer` for the ICME 2027 `demo` track (2-page limit, single-blind) to check compliance and condense layout.
-
-#### Option B: Command-Line Scripts
-
-Run from your paper directory (replace `$SKILL_DIR` with your clone path, e.g. `~/.claude/skills/icme-submission-reviewer`):
-
-```bash
-# Rebuild and run all checks at once (layout + double-blind + runts + citations + number diff)
-bash $SKILL_DIR/scripts/verify_all.sh main.tex --backup backup/baseline.pdf
-```
-
-Or run individual checks as needed:
-
-| Script | What it checks |
-|---|---|
-| `scripts/measure_layout.py main.pdf` | Page limit, overflow lines, fonts, abstract word count, and build warnings (add `--track demo` for demos) |
-| `scripts/check_anonymity.py main.pdf --main main.tex` | Double-blind leaks (text + metadata + links) and page-6 camera-ready space forecast (add `--mode camera-ready` for final) |
-| `scripts/find_runts.py main.pdf --main main.tex` | Paragraphs and captions ending with a 1–2 word last line that wastes vertical space |
-| `scripts/check_citations.py --main main.tex` | Uncited/missing references, duplicates, and `.bib` errors |
-| `scripts/diff_numbers.py backup/baseline.pdf main.pdf` | Confirms no experimental numbers disappeared between builds |
-| `scripts/corpus_baseline.py papers/ --also main.pdf` | Compares your layout metrics against a folder of accepted papers |
+*(For Demo track, pass `--track demo`; for accepted final papers, pass `--mode camera-ready` to `verify_all.sh`.)*
 
 ---
 
-## License
+## Script Reference
 
-MIT License — see [LICENSE](LICENSE). Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu)); adapted from [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense) (MIT © 2026 WaIdo). Always check the [official ICME 2027 website](https://2027.ieeeicme.org/) for final submission announcements.
+| Script | Purpose |
+|---|---|
+| `scripts/audit.py` | `quick` daily check (top-5 fixes) and `release` `G0–G7` Gatekeeper |
+| `scripts/gate_tool.py` | Manual gate sign-off (`set-gate`), advisor approval (`approve`), and hash check (`verify`) |
+| `scripts/online_citations.py` | Offline `.bib` check + online Crossref / arXiv reference verification |
+| `scripts/verify_all.sh` | One-shot rebuild + layout, double-blind, runt, citation & number-preservation gates |
+| `scripts/measure_layout.py` / `check_anonymity.py` / `find_runts.py` / `diff_numbers.py` | Granular layout measurement, anonymity & page-6 headroom forecast, runt finder, and numeric diff |
+
+---
+
+## License & Attribution
+
+MIT License — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2026 Jintao Xu ([Taoger-Xu](https://github.com/Taoger-Xu)). Condensation measurements adapted from [WaIdo/icassp-paper-condense](https://github.com/WaIdo/icassp-paper-condense); lab gatekeeper workflow inspired by [SuDIS-ZJU/sudis-aaai-submission-reviewer](https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer). Always check the [official ICME 2027 website](https://2027.ieeeicme.org/) before submitting.

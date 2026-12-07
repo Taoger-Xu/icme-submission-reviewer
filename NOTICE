@@ -1,0 +1,21 @@
+icme-submission-reviewer
+Copyright (c) 2026 Jintao Xu (https://github.com/Taoger-Xu)
+
+This software and its documentation are released under the MIT License (see LICENSE).
+
+Acknowledgments & Upstream Attribution:
+1. Layout measurement and lossless page-condensation methodology adapted from:
+   - icassp-paper-condense (https://github.com/WaIdo/icassp-paper-condense)
+   - Copyright (c) 2026 WaIdo, released under the MIT License.
+2. Lab-oriented three-mode submission governance (Quick / Reviewer / Release Gatekeeper
+   and SHA-256 advisor approval workflow) inspired by:
+   - sudis-aaai-submission-reviewer (https://github.com/SuDIS-ZJU/sudis-aaai-submission-reviewer)
+   - Copyright (c) 2026 SuDIS, Huan Li, and contributors (Apache License 2.0).
+   All scripts and ICME 2027 rule profiles in this repository are clean-room implemented
+   for IEEE ICME 2027 and ieeeconf.cls v1.1.
+
+Official IEEE / ICME Notice:
+IEEE policies, ICME 2027 Call for Papers and Author Instructions (https://2027.ieeeicme.org/),
+and the IEEE Signal Processing Society LaTeX template (ieeeconf.cls, IEEEtran.bst) remain
+the property of IEEE and their respective authors. This repository does not redistribute
+IEEE templates or private manuscripts.
